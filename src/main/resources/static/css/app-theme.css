@@ -1,0 +1,155 @@
+:root {
+    --app-primary: #0f766e;
+    --app-primary-hover: #115e59;
+    --app-primary-soft: #ccfbf1;
+    --app-accent: #4f46e5;
+    --app-accent-hover: #4338ca;
+    --app-danger: #be123c;
+    --app-danger-hover: #9f1239;
+    --app-warning: #b45309;
+    --app-warning-hover: #92400e;
+    --app-muted: #475569;
+    --app-muted-hover: #334155;
+    --app-ring: rgba(15, 118, 110, 0.28);
+}
+
+.btn {
+    border-width: 1px;
+    font-weight: 600;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
+}
+
+.btn:active {
+    transform: translateY(0);
+    box-shadow: 0 5px 12px rgba(15, 23, 42, 0.12);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--app-primary);
+    --bs-btn-border-color: var(--app-primary);
+    --bs-btn-hover-bg: var(--app-primary-hover);
+    --bs-btn-hover-border-color: var(--app-primary-hover);
+    --bs-btn-active-bg: var(--app-primary-hover);
+    --bs-btn-active-border-color: var(--app-primary-hover);
+    --bs-btn-disabled-bg: #99cfc8;
+    --bs-btn-disabled-border-color: #99cfc8;
+}
+
+.btn-secondary {
+    --bs-btn-bg: var(--app-muted);
+    --bs-btn-border-color: var(--app-muted);
+    --bs-btn-hover-bg: var(--app-muted-hover);
+    --bs-btn-hover-border-color: var(--app-muted-hover);
+    --bs-btn-active-bg: var(--app-muted-hover);
+    --bs-btn-active-border-color: var(--app-muted-hover);
+}
+
+.btn-success {
+    --bs-btn-bg: #15803d;
+    --bs-btn-border-color: #15803d;
+    --bs-btn-hover-bg: #166534;
+    --bs-btn-hover-border-color: #166534;
+}
+
+.btn-info {
+    --bs-btn-bg: #0369a1;
+    --bs-btn-border-color: #0369a1;
+    --bs-btn-hover-bg: #075985;
+    --bs-btn-hover-border-color: #075985;
+    color: #ffffff;
+}
+
+.btn-warning {
+    --bs-btn-bg: #f59e0b;
+    --bs-btn-border-color: #f59e0b;
+    --bs-btn-hover-bg: var(--app-warning);
+    --bs-btn-hover-border-color: var(--app-warning);
+    color: #1f2937;
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--app-danger);
+    --bs-btn-border-color: var(--app-danger);
+    --bs-btn-hover-bg: var(--app-danger-hover);
+    --bs-btn-hover-border-color: var(--app-danger-hover);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--app-primary);
+    --bs-btn-border-color: #5eead4;
+    --bs-btn-hover-bg: var(--app-primary);
+    --bs-btn-hover-border-color: var(--app-primary);
+    --bs-btn-active-bg: var(--app-primary-hover);
+    --bs-btn-active-border-color: var(--app-primary-hover);
+    background: #f0fdfa;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--app-muted);
+    --bs-btn-border-color: #cbd5e1;
+    --bs-btn-hover-bg: var(--app-muted);
+    --bs-btn-hover-border-color: var(--app-muted);
+    --bs-btn-active-bg: var(--app-muted-hover);
+    --bs-btn-active-border-color: var(--app-muted-hover);
+    background: #f8fafc;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--app-danger);
+    --bs-btn-border-color: #fecdd3;
+    --bs-btn-hover-bg: var(--app-danger);
+    --bs-btn-hover-border-color: var(--app-danger);
+    --bs-btn-active-bg: var(--app-danger-hover);
+    --bs-btn-active-border-color: var(--app-danger-hover);
+    background: #fff1f2;
+}
+
+.btn-outline-warning {
+    --bs-btn-color: var(--app-warning);
+    --bs-btn-border-color: #fed7aa;
+    --bs-btn-hover-bg: #f59e0b;
+    --bs-btn-hover-border-color: #f59e0b;
+    --bs-btn-active-bg: var(--app-warning-hover);
+    --bs-btn-active-border-color: var(--app-warning-hover);
+    background: #fffbeb;
+}
+
+.btn-warning.btn-sm,
+.btn-danger.btn-sm,
+.btn-primary.btn-sm,
+.btn-outline-danger.btn-sm {
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
+}
+
+.btn:focus-visible,
+.page-link:focus {
+    box-shadow: 0 0 0 .22rem var(--app-ring);
+}
+
+.page-link {
+    color: var(--app-primary);
+    border-color: #ccfbf1;
+}
+
+.page-link:hover {
+    color: var(--app-primary-hover);
+    background: #f0fdfa;
+    border-color: #99f6e4;
+}
+
+.page-item.active .page-link {
+    background: var(--app-primary);
+    border-color: var(--app-primary);
+}
+
+.page-item.disabled .page-link {
+    color: #94a3b8;
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}

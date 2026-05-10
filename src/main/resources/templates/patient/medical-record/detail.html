@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết bệnh án</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/app-theme.css}" href="/css/app-theme.css">
+    <style>
+        body { background: #f6f8fb; font-family: Arial, sans-serif; }
+        .page { max-width: 1000px; margin: 32px auto; padding: 0 14px; }
+        .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 10px 24px rgba(15, 23, 42, .05); }
+        .label { color: #6b7280; font-size: 14px; }
+    </style>
+</head>
+<body>
+<main class="page">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Chi tiết bệnh án</h1>
+        <a th:href="@{/patient/medical-records}" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i>Danh sách
+        </a>
+    </div>
+
+    <section class="panel p-4 mb-3">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="label">Ngày khám</div>
+                <div class="fw-semibold" th:text="${#temporals.format(record.appointment.appointmentDate, 'dd/MM/yyyy')}">01/01/2026</div>
+            </div>
+            <div class="col-md-4">
+                <div class="label">Giờ khám</div>
+                <div class="fw-semibold" th:text="${#temporals.format(record.appointment.startTime, 'HH:mm')}">08:00</div>
+            </div>
+            <div class="col-md-4">
+                <div class="label">Bác sĩ</div>
+                <div class="fw-semibold" th:text="${record.appointment.doctor.user.profile != null ? record.appointment.doctor.user.profile.fullName : record.appointment.doctor.user.email}">Bác sĩ</div>
+            </div>
+            <div class="col-12">
+                <div class="label">Triệu chứng</div>
+                <div th:text="${record.symptoms}">Triệu chứng</div>
+            </div>
+            <div class="col-12">
+                <div class="label">Chẩn đoán</div>
+                <div th:text="${record.diagnosis}">Chẩn đoán</div>
+            </div>
+            <div class="col-12">
+                <div class="label">Phác đồ điều trị</div>
+                <div th:text="${record.treatmentPlan != null ? record.treatmentPlan : '-'}">-</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel p-4">
+        <h2 class="h5 mb-3">Chi tiết đơn thuốc</h2>
+
+        <div th:each="prescription : ${record.prescriptions}" class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="fw-semibold">Đơn thuốc #<span th:text="${prescription.id}">1</span></div>
+                <span class="badge text-bg-light" th:text="${prescription.status}">PENDING_DISPENSE</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Thuốc</th>
+                        <th>Đơn vị</th>
+                        <th>Số lượng</th>
+                        <th>Liều dùng</th>
+                        <th>Hướng dẫn</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="detail : ${prescription.prescriptionDetails}">
+                        <td th:text="${detail.medicine.name}">Thuốc</td>
+                        <td th:text="${detail.medicine.unit}">Viên</td>
+                        <td th:text="${detail.quantity}">1</td>
+                        <td th:text="${detail.dosage != null ? detail.dosage : '-'}">-</td>
+                        <td th:text="${detail.instruction != null ? detail.instruction : '-'}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(record.prescriptions)}" class="text-center text-muted py-4">
+            Bệnh án này không có đơn thuốc
+        </div>
+    </section>
+</main>
+</body>
+</html>
