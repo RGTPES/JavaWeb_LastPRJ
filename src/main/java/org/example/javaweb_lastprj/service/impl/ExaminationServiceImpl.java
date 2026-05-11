@@ -13,8 +13,11 @@ import org.example.javaweb_lastprj.model.PrescriptionDetail;
 import org.example.javaweb_lastprj.model.User;
 import org.example.javaweb_lastprj.repository.AppointmentRepository;
 import org.example.javaweb_lastprj.repository.DoctorRepository;
+import org.example.javaweb_lastprj.repository.MedicalRecordRepository;
 import org.example.javaweb_lastprj.repository.MedicineRepository;
 import org.example.javaweb_lastprj.service.IExaminationService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +31,7 @@ public class ExaminationServiceImpl implements IExaminationService {
     private final AppointmentRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
     private final MedicineRepository medicineRepository;
+    private final MedicalRecordRepository medicalRecordRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -51,6 +55,10 @@ public class ExaminationServiceImpl implements IExaminationService {
         if (appointment.getStatus() != AppointmentStatus.PENDING
                 && appointment.getStatus() != AppointmentStatus.CONFIRMED) {
             throw new RuntimeException("Chỉ được khám lịch đang chờ khám hoặc đã xác nhận");
+        }
+
+        if (appointment.getMedicalRecord() != null) {
+            throw new RuntimeException("Lich kham nay da co ho so kham, khong the kham lai");
         }
 
         validateExamination(request);
@@ -80,6 +88,21 @@ public class ExaminationServiceImpl implements IExaminationService {
         appointment.setMedicalRecord(medicalRecord);
 
         return appointmentRepository.save(appointment).getMedicalRecord();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<MedicalRecord> findDoctorExaminationHistory(User doctorUser, Pageable pageable) {
+        Doctor doctor = findDoctor(doctorUser);
+        return medicalRecordRepository.findByDoctorOrderByAppointmentLatest(doctor, pageable);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MedicalRecord findDoctorMedicalRecord(Long recordId, User doctorUser) {
+        Doctor doctor = findDoctor(doctorUser);
+        return medicalRecordRepository.findByIdAndDoctor(recordId, doctor)
+                .orElseThrow(() -> new RuntimeException("Khong tim thay ho so kham cua bac si"));
     }
 
     private Doctor findDoctor(User doctorUser) {
@@ -119,16 +142,22 @@ public class ExaminationServiceImpl implements IExaminationService {
             Medicine medicine = medicineRepository.findById(medicineId)
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy thuốc trong đơn"));
 
-            PrescriptionDetail detail = PrescriptionDetail.builder()
-                    .prescription(prescription)
-                    .medicine(medicine)
-                    .quantity(quantity)
-                    .dosage(trimToNull(getAt(request.getDosages(), i)))
-                    .instruction(trimToNull(getAt(request.getInstructions(), i)))
-                    .build();
+            PrescriptionDetail exit = prescription.getPrescriptionDetails().stream().filter(d -> d.getMedicine().getId().equals(medicineId)).findFirst().orElse(null);
+            if ( exit != null) {
+                exit.setQuantity(exit.getQuantity() + quantity);
+            }else{
+                PrescriptionDetail detail = PrescriptionDetail.builder()
+                        .prescription(prescription)
+                        .medicine(medicine)
+                        .quantity(quantity)
+                        .dosage(trimToNull(getAt(request.getDosages(), i)))
+                        .instruction(trimToNull(getAt(request.getInstructions(), i)))
+                        .build();
 
-            prescription.getPrescriptionDetails().add(detail);
-        }
+                prescription.getPrescriptionDetails().add(detail);
+            }
+            }
+
     }
 
     private <T> T getAt(List<T> values, int index) {

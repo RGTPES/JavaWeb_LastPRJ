@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.example.javaweb_lastprj.dto.ExaminationRequest;
 import org.example.javaweb_lastprj.model.Appointment;
+import org.example.javaweb_lastprj.model.MedicalRecord;
 import org.example.javaweb_lastprj.model.User;
 import org.example.javaweb_lastprj.service.IAppointmentService;
 import org.example.javaweb_lastprj.service.IExaminationService;
@@ -72,7 +73,7 @@ public class DoctorDashboardController {
         try {
             examinationService.completeExamination(id, examinationRequest, currentUser);
             redirectAttributes.addFlashAttribute("success", "Lưu kết quả khám thành công");
-            return "redirect:/doctor/dashboard";
+            return "redirect:/doctor/examinations/history";
         } catch (RuntimeException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("appointment", examinationService.findDoctorAppointment(id, currentUser));
@@ -80,6 +81,35 @@ public class DoctorDashboardController {
             model.addAttribute("medicines", examinationService.findActiveMedicines());
             return "doctor/examination/form";
         }
+    }
+
+    @GetMapping("/examinations/history")
+    public String examinationHistory(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            Model model,
+            HttpSession session
+    ) {
+        User currentUser = (User) session.getAttribute("currentUser");
+        int pageSize = normalizePageSize(size);
+        Pageable pageable = PageRequest.of(Math.max(page, 0), pageSize);
+        Page<MedicalRecord> recordPage = examinationService.findDoctorExaminationHistory(currentUser, pageable);
+
+        model.addAttribute("recordPage", recordPage);
+        model.addAttribute("records", recordPage.getContent());
+        model.addAttribute("size", pageSize);
+        return "doctor/examination/history";
+    }
+
+    @GetMapping("/examinations/{id}")
+    public String examinationDetail(
+            @PathVariable Long id,
+            Model model,
+            HttpSession session
+    ) {
+        User currentUser = (User) session.getAttribute("currentUser");
+        model.addAttribute("record", examinationService.findDoctorMedicalRecord(id, currentUser));
+        return "doctor/examination/detail";
     }
 
     private int normalizePageSize(int size) {

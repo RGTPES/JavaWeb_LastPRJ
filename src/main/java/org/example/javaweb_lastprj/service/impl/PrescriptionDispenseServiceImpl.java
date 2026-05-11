@@ -32,7 +32,6 @@ public class PrescriptionDispenseServiceImpl implements IPrescriptionDispenseSer
 
         return prescriptionRepository.findByStatusOrderByCreatedAtDesc(status);
     }
-
     @Override
     @Transactional(readOnly = true)
     public Page<Prescription> findPrescriptions(PrescriptionStatus status, Pageable pageable) {
@@ -42,7 +41,6 @@ public class PrescriptionDispenseServiceImpl implements IPrescriptionDispenseSer
 
         return prescriptionRepository.findByStatusOrderByCreatedAtDesc(status, pageable);
     }
-
     @Override
     @Transactional
     public void dispensePrescription(Long prescriptionId) {

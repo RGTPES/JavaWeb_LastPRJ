@@ -19,7 +19,9 @@ import org.example.javaweb_lastprj.model.TestType;
 import org.example.javaweb_lastprj.model.User;
 import org.example.javaweb_lastprj.model.UserProfile;
 import org.example.javaweb_lastprj.repository.AppointmentRepository;
+import org.example.javaweb_lastprj.repository.MedicalRecordRepository;
 import org.example.javaweb_lastprj.repository.MedicineRepository;
+import org.example.javaweb_lastprj.repository.PaymentRepository;
 import org.example.javaweb_lastprj.repository.SpecialtyRepository;
 import org.example.javaweb_lastprj.repository.TestTypeRepository;
 import org.example.javaweb_lastprj.repository.UserRepository;
@@ -48,6 +50,8 @@ public class DataSeeder implements CommandLineRunner {
     private final TestTypeRepository testTypeRepository;
     private final MedicineRepository medicineRepository;
     private final AppointmentRepository appointmentRepository;
+    private final MedicalRecordRepository medicalRecordRepository;
+    private final PaymentRepository paymentRepository;
     private final JdbcTemplate jdbcTemplate;
 
     @Override
@@ -196,7 +200,8 @@ public class DataSeeder implements CommandLineRunner {
     private List<User> seedDoctors(List<Specialty> specialties) {
         return List.of(
                 seedDoctor(
-                        "doctor1@gmail.com",
+                        "leminh@gmail.com",
+                        List.of("doctor1@gmail.com", "doctor@gmail.com"),
                         "Dr. Le Minh",
                         "0900000002",
                         "Nam",
@@ -208,7 +213,8 @@ public class DataSeeder implements CommandLineRunner {
                         10
                 ),
                 seedDoctor(
-                        "doctor2@gmail.com",
+                        "phaman@gmail.com",
+                        List.of("doctor2@gmail.com"),
                         "Dr. Pham An",
                         "0900000003",
                         "Nam",
@@ -220,7 +226,8 @@ public class DataSeeder implements CommandLineRunner {
                         8
                 ),
                 seedDoctor(
-                        "doctor3@gmail.com",
+                        "nguyenthanh@gmail.com",
+                        List.of("doctor3@gmail.com"),
                         "Dr. Nguyen Thanh",
                         "0900000004",
                         "Nam",
@@ -232,7 +239,8 @@ public class DataSeeder implements CommandLineRunner {
                         14
                 ),
                 seedDoctor(
-                        "doctor4@gmail.com",
+                        "tranmai@gmail.com",
+                        List.of("doctor4@gmail.com"),
                         "Dr. Tran Mai",
                         "0900000005",
                         "Nu",
@@ -249,7 +257,8 @@ public class DataSeeder implements CommandLineRunner {
     private List<User> seedPatients() {
         return List.of(
                 seedUser(
-                        "patient1@gmail.com",
+                        "nguyenvannam@gmail.com",
+                        List.of("patient1@gmail.com", "patient@gmail.com"),
                         Role.PATIENT,
                         "Nguyen Van Nam",
                         "0910000001",
@@ -258,7 +267,8 @@ public class DataSeeder implements CommandLineRunner {
                         "Quan 10, TP Ho Chi Minh"
                 ),
                 seedUser(
-                        "patient2@gmail.com",
+                        "tranthilan@gmail.com",
+                        List.of("patient2@gmail.com"),
                         Role.PATIENT,
                         "Tran Thi Lan",
                         "0910000002",
@@ -267,7 +277,8 @@ public class DataSeeder implements CommandLineRunner {
                         "Quan Go Vap, TP Ho Chi Minh"
                 ),
                 seedUser(
-                        "patient3@gmail.com",
+                        "phamquochuy@gmail.com",
+                        List.of("patient3@gmail.com"),
                         Role.PATIENT,
                         "Pham Quoc Huy",
                         "0910000003",
@@ -276,7 +287,8 @@ public class DataSeeder implements CommandLineRunner {
                         "Quan Tan Binh, TP Ho Chi Minh"
                 ),
                 seedUser(
-                        "patient4@gmail.com",
+                        "lethuha@gmail.com",
+                        List.of("patient4@gmail.com"),
                         Role.PATIENT,
                         "Le Thu Ha",
                         "0910000004",
@@ -285,7 +297,8 @@ public class DataSeeder implements CommandLineRunner {
                         "Quan Phu Nhuan, TP Ho Chi Minh"
                 ),
                 seedUser(
-                        "patient5@gmail.com",
+                        "vominhkhang@gmail.com",
+                        List.of("patient5@gmail.com"),
                         Role.PATIENT,
                         "Vo Minh Khang",
                         "0910000005",
@@ -305,8 +318,21 @@ public class DataSeeder implements CommandLineRunner {
             LocalDate dateOfBirth,
             String address
     ) {
+        return seedUser(email, List.of(), role, fullName, phone, gender, dateOfBirth, address);
+    }
+
+    private User seedUser(
+            String email,
+            List<String> legacyEmails,
+            Role role,
+            String fullName,
+            String phone,
+            String gender,
+            LocalDate dateOfBirth,
+            String address
+    ) {
         String normalizedEmail = email.toLowerCase(Locale.ROOT);
-        User user = userRepository.findByEmail(normalizedEmail)
+        User user = findSeedUser(normalizedEmail, legacyEmails)
                 .orElseGet(() -> User.builder()
                         .email(normalizedEmail)
                         .build());
@@ -333,8 +359,27 @@ public class DataSeeder implements CommandLineRunner {
         return userRepository.save(user);
     }
 
+    private Optional<User> findSeedUser(String normalizedEmail, List<String> legacyEmails) {
+        Optional<User> user = userRepository.findByEmail(normalizedEmail);
+        if (user.isPresent()) {
+            return user;
+        }
+
+        for (String legacyEmail : legacyEmails) {
+            Optional<User> legacyUser = userRepository.findByEmail(
+                    legacyEmail.toLowerCase(Locale.ROOT)
+            );
+            if (legacyUser.isPresent()) {
+                return legacyUser;
+            }
+        }
+
+        return Optional.empty();
+    }
+
     private User seedDoctor(
             String email,
+            List<String> legacyEmails,
             String fullName,
             String phone,
             String gender,
@@ -345,7 +390,7 @@ public class DataSeeder implements CommandLineRunner {
             String qualification,
             Integer experienceYears
     ) {
-        User doctorUser = seedUser(email, Role.DOCTOR, fullName, phone, gender, dateOfBirth, address);
+        User doctorUser = seedUser(email, legacyEmails, Role.DOCTOR, fullName, phone, gender, dateOfBirth, address);
         Doctor doctor = doctorUser.getDoctor();
         if (doctor == null) {
             doctor = Doctor.builder()
@@ -531,6 +576,7 @@ public class DataSeeder implements CommandLineRunner {
                 reason,
                 AppointmentStatus.PENDING
         );
+        clearFinishedData(appointment);
         appointmentRepository.save(appointment);
     }
 
@@ -551,6 +597,7 @@ public class DataSeeder implements CommandLineRunner {
                 reason,
                 AppointmentStatus.PENDING_PAYMENT
         );
+        clearFinishedData(appointment);
         appointmentRepository.save(appointment);
     }
 
@@ -571,6 +618,7 @@ public class DataSeeder implements CommandLineRunner {
                 reason,
                 AppointmentStatus.CANCELLED
         );
+        clearFinishedData(appointment);
         appointmentRepository.save(appointment);
     }
 
@@ -688,6 +736,20 @@ public class DataSeeder implements CommandLineRunner {
                 .filter(appointment -> appointment.getReason() != null)
                 .filter(appointment -> appointment.getReason().startsWith(code + " - "))
                 .findFirst();
+    }
+
+    private void clearFinishedData(Appointment appointment) {
+        MedicalRecord medicalRecord = appointment.getMedicalRecord();
+        if (medicalRecord != null) {
+            appointment.setMedicalRecord(null);
+            medicalRecordRepository.delete(medicalRecord);
+        }
+
+        Payment payment = appointment.getPayment();
+        if (payment != null) {
+            appointment.setPayment(null);
+            paymentRepository.delete(payment);
+        }
     }
 
     private record PrescriptionItem(
