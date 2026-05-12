@@ -49,20 +49,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
             @Param("status") AppointmentStatus status
     );
 
-    @Query(value = """
-            SELECT CASE WHEN COUNT(*) > 0 THEN TRUE ELSE FALSE END
-            FROM appointments
-            WHERE doctor_id = :#{#doctor.id}
-              AND appointment_date = :appointmentDate
-              AND start_time = :startTime
-              AND status <> :#{#status.name()}
-            """, nativeQuery = true)
-    boolean existsByDoctorAndAppointmentDateAndStartTimeAndStatusNot(
-            @Param("doctor") Doctor doctor,
-            @Param("appointmentDate") LocalDate appointmentDate,
-            @Param("startTime") LocalTime startTime,
-            @Param("status") AppointmentStatus status
-    );
+
 
     @Query(value = """
             SELECT COUNT(*)

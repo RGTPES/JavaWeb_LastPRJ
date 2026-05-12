@@ -142,10 +142,7 @@ public class ExaminationServiceImpl implements IExaminationService {
             Medicine medicine = medicineRepository.findById(medicineId)
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy thuốc trong đơn"));
 
-            PrescriptionDetail exit = prescription.getPrescriptionDetails().stream().filter(d -> d.getMedicine().getId().equals(medicineId)).findFirst().orElse(null);
-            if ( exit != null) {
-                exit.setQuantity(exit.getQuantity() + quantity);
-            }else{
+
                 PrescriptionDetail detail = PrescriptionDetail.builder()
                         .prescription(prescription)
                         .medicine(medicine)
@@ -155,7 +152,6 @@ public class ExaminationServiceImpl implements IExaminationService {
                         .build();
 
                 prescription.getPrescriptionDetails().add(detail);
-            }
             }
 
     }

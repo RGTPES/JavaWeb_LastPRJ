@@ -176,7 +176,6 @@ public class AppointmentServiceImpl implements IAppointmentService {
         if (request.getDoctorId() == null) {
             throw new RuntimeException("Vui lòng chọn bác sĩ");
         }
-
         if (request.getAppointmentDate() == null) {
             throw new RuntimeException("Vui lòng chọn ngày khám");
         }
