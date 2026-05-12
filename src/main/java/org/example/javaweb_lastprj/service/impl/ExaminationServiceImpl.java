@@ -153,8 +153,7 @@ public class ExaminationServiceImpl implements IExaminationService {
 
                 prescription.getPrescriptionDetails().add(detail);
             }
-
-    }
+            }
 
     private <T> T getAt(List<T> values, int index) {
         if (values == null || index >= values.size()) {
